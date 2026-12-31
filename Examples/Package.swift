@@ -7,6 +7,7 @@ let package = Package(
     dependencies: [.package(name: "FrameKit", path: "..")],
     targets: [
         .executableTarget(name: "Gallery", dependencies: ["FrameKit"], path: "Gallery"),
+        .executableTarget(name: "ListBench", dependencies: ["FrameKit"], path: "ListBench"),
         .executableTarget(name: "ScrollBench", dependencies: ["FrameKit"], path: "ScrollBench")
     ]
 )

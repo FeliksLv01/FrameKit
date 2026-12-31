@@ -11,7 +11,7 @@ install global event monitors.
 Add FrameKit to your package dependencies and link the library to your app target.
 
 ```swift
-.package(url: "https://github.com/FeliksLv01/FrameKit.git", from: "0.1.0")
+.package(url: "https://github.com/FeliksLv01/FrameKit.git", from: "0.1.1")
 ```
 
 ```swift
@@ -26,6 +26,7 @@ Run these commands from this directory on a Mac.
 swift test
 swift run --package-path Examples Gallery
 swift run --package-path Examples -c release ScrollBench
+swift run --package-path Examples -c release ListBench
 ```
 
 For a local SwiftPM dependency, add `.package(path: "../FrameKit")` to the package
@@ -117,9 +118,23 @@ and supports head, middle and tail truncation or clipping. Use a native field or
 for selection, input methods and multiline content. `ImageView` accepts static images
 and symbols. The caller owns loading, cancellation and accessible descriptions.
 
-`ListView` reuses a fixed-height table cell and preserves the visible anchor by
-stable identity. Supply unique IDs and bind all mutable state on reuse. Keep target/action
-receivers alive and avoid strong references back to a list from its closures.
+## Lists
+
+`ListView` reuses cells or full-width rows. It supports mixed row types, measured heights,
+animated batches, bidirectional paging and scroll anchors. See the [list guide](Documentation/Lists.md)
+for examples and update costs.
+
+```swift
+struct Document: Identifiable, Equatable {
+    let id: Int
+    let name: String
+}
+
+let list = ListView<Document, Label>(rowHeight: 32, make: { Label() }) { label, document in
+    label.stringValue = document.name
+}
+list.apply([Document(id: 1, name: "Notes")])
+```
 
 ## Measurement
 
@@ -128,6 +143,10 @@ scroll views. It reuses 18 rows of three labels, rebinds a row every six steps,
 and flushes Core Animation after each of 630 steps. It reports median total time and
 median per-run p95 over eleven runs after warm-up. Run on an idle Mac. The benchmark
 does not measure display refresh, application data loading or GPU presentation.
+
+`ListBench` uses an offscreen table with 10,000 records. It measures 240 scroll steps,
+24 prepends of 40 records and 24 visible edits. It checks the visible anchor and reports
+median results across nine runs after warm-up, including view creation and binding counts.
 
 ## License
 
