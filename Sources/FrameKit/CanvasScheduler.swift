@@ -1,7 +1,7 @@
 import AppKit
 import os
 
-final class CanvasJob: Sendable {
+package final class CanvasJob: Sendable {
     let target: CanvasTarget
     let drawing: AsyncCanvas.Drawing
     private let cancelled = OSAllocatedUnfairLock(initialState: false)
@@ -14,7 +14,11 @@ final class CanvasJob: Sendable {
 
     var isCancelled: Bool { cancelled.withLock { $0 } }
 
-    @MainActor func cancel() {
+    @MainActor package func promote() {
+        CanvasScheduler.enqueue(self, promoting: true)
+    }
+
+    @MainActor package func cancel() {
         completion = nil
         cancelled.withLock { $0 = true }
         CanvasScheduler.remove(self)
@@ -78,5 +82,20 @@ enum CanvasScheduler {
             $0.visible.removeAll { $0 === job }
             $0.speculative.removeAll { $0 === job }
         }
+    }
+}
+
+extension AsyncCanvas {
+    /// Layer-only nodes share the canvas workers without creating an NSView per draw.
+    @MainActor
+    package static func schedule(in host: NSView, size: CGSize, prefetch: Bool, drawing: @escaping Drawing,
+                                 completion: @escaping @MainActor (CGImage, CGFloat) -> Void) -> CanvasJob {
+        let target = CanvasTarget(host, bounds: CGRect(origin: .zero, size: size), flipped: true)
+        let job = CanvasJob(target: target, drawing: drawing)
+        job.completion = { _, image in
+            if let image { completion(image, target.scale) }
+        }
+        CanvasScheduler.enqueue(job, prefetch: prefetch)
+        return job
     }
 }

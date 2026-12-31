@@ -1,13 +1,13 @@
 import AppKit
 
-struct CanvasTarget: Equatable, Sendable {
+package struct CanvasTarget: Equatable, Sendable {
     let bounds: CGRect
     let flipped: Bool
     let scale: CGFloat
     let space: CGColorSpace
     let appearance: NSAppearance.Name
 
-    @MainActor init(_ view: NSView, bounds: CGRect, flipped: Bool) {
+    @MainActor package init(_ view: NSView, bounds: CGRect, flipped: Bool) {
         self.bounds = bounds
         self.flipped = flipped
         scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1

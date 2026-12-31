@@ -1,0 +1,14 @@
+{
+  "originHash" : "8f5378e9fd73e03970700c606ff53925694c7d4b71c549092bda7bc98f1ed768",
+  "pins" : [
+    {
+      "identity" : "yoga",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/facebook/yoga.git",
+      "state" : {
+        "revision" : "62721f25844f01a5a3a62c3b140096aa21223f4f"
+      }
+    }
+  ],
+  "version" : 3
+}

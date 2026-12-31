@@ -54,12 +54,15 @@ public final class ImageView: View {
         super.updateLayer()
         guard let layer else { return }
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer.contents = displayImage()?.layerContents(forContentsScale: layer.contentsScale)
+            layer.contents = artwork?.frameKitImage(tint: contentTintColor).layerContents(forContentsScale: layer.contentsScale)
         }
     }
+}
 
-    private func displayImage() -> NSImage? {
-        guard let artwork, artwork.isTemplate else { return artwork }
+extension NSImage {
+    @MainActor package func frameKitImage(tint contentTintColor: NSColor?) -> NSImage {
+        guard isTemplate else { return self }
+        let artwork = self
         let color = contentTintColor ?? .labelColor
         let tint = color.usingColorSpace(.sRGB) ?? color
         // A single-color palette can paint over a symbol's cutouts (e.g. face.smiling).

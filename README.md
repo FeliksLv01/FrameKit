@@ -1,8 +1,10 @@
 # FrameKit
 
 Small, programmatic AppKit controls and frame layout for macOS 13+ and Swift 6.
-The package only imports system frameworks. It does not start an app, load fonts or
-install global event monitors.
+The core controls use system frameworks. The optional
+[node modules](Documentation/Nodes.md) add asynchronous drawing, reusable
+layer trees, [CollectionNode](Documentation/CollectionNode.md) and a Yoga layout
+adapter in the 0.2.0 development version.
 
 <img src="Documentation/Gallery.png" alt="A document list with filtering, favorites and progress controls" width="480">
 
@@ -27,6 +29,7 @@ swift test
 swift run --package-path Examples Gallery
 swift run --package-path Examples -c release ScrollBench
 swift run --package-path Examples -c release ListBench
+swift run --package-path Examples -c release NodeBench
 ```
 
 For a local SwiftPM dependency, add `.package(path: "../FrameKit")` to the package
