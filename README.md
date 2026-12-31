@@ -11,7 +11,7 @@ install global event monitors.
 Add FrameKit to your package dependencies and link the library to your app target.
 
 ```swift
-.package(url: "https://github.com/FeliksLv01/FrameKit.git", from: "0.1.1")
+.package(url: "https://github.com/FeliksLv01/FrameKit.git", from: "0.1.2")
 ```
 
 ```swift
@@ -117,6 +117,70 @@ let zoom = Slider(0.5...2, value: 1, steps: 4)
 and supports head, middle and tail truncation or clipping. Use a native field or text view
 for selection, input methods and multiline content. `ImageView` accepts static images
 and symbols. The caller owns loading, cancellation and accessible descriptions.
+
+## Asynchronous drawing
+
+Use `AsyncCanvas` for expensive, mostly static artwork. Build a snapshot on the
+main actor and draw it in the supplied graphics context. Capture immutable values
+only. The context uses the view's bounds, orientation and drawing appearance.
+
+```swift
+final class Plot: AsyncCanvas {
+    var samples: [CGPoint] = [] {
+        didSet { invalidateDrawing() }
+    }
+
+    override func makeDrawing() -> Drawing? {
+        guard !samples.isEmpty else { return nil }
+        return { [samples] context, _, cancelled in
+            for point in samples {
+                if cancelled() { return }
+                context.fillEllipse(in: CGRect(origin: point, size: CGSize(width: 3, height: 3)))
+            }
+        }
+    }
+}
+```
+
+Call `invalidateDrawing()` after a content change. It cancels pending work and
+clears the previous image. The current bitmap is reused across display passes
+until the content, bounds, screen properties or appearance change. Large images
+use a reduced scale to bound memory. Use `Canvas` when the result must appear
+in the current display pass.
+
+### Reusing and prefetching bitmaps
+
+Keep a strong reference to a `CanvasCache` for the lifetime of a list or document.
+Canvases hold it weakly. Override `drawingKey` with a renderer-specific hashable
+value covering every input to the drawing, including custom colors. FrameKit adds
+bounds, orientation, backing scale, color space and system appearance to that key.
+Return `nil` to opt out of sharing.
+
+```swift
+// The list owns this cache and assigns it to each bound canvas.
+let bitmaps = CanvasCache()
+canvas.drawingCache = bitmaps
+
+// Send the current neighbors on each visible range change.
+bitmaps.prefetch(in: list) { batch in
+    for row in neighbors {
+        if batch.isFull { break }
+        batch.add(key: row.key, size: row.size, flipped: true) {
+            RowCanvas.drawing(for: row)
+        }
+    }
+}
+```
+
+Use the same key, size, `isFlipped` value and drawing factory as the visible
+canvas. Prefetch assumes a zero bounds origin. Each batch replaces the previous
+range, keeping overlapping work. Visible requests take priority and can adopt
+pending draws. Two persistent workers share the queue, with at most one worker
+drawing speculative content. The defaults are 12 prefetch keys per batch and
+an `NSCache` with limits of 128 images and 8 MiB. Call `cancelPrefetch()` to
+stop speculative work or `removeAll()` to also discard saved images and prevent
+late results from refilling the cache. Invalidate visible views separately when
+their content changes.
 
 ## Lists
 

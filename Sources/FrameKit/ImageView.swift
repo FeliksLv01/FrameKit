@@ -62,9 +62,11 @@ public final class ImageView: View {
         guard let artwork, artwork.isTemplate else { return artwork }
         let color = contentTintColor ?? .labelColor
         let tint = color.usingColorSpace(.sRGB) ?? color
-        if let symbol = artwork.withSymbolConfiguration(.init(paletteColors: [tint])) { return symbol }
+        // A single-color palette can paint over a symbol's cutouts (e.g. face.smiling).
+        // Tint the monochrome alpha mask just like any other template image.
+        let mask = artwork.withSymbolConfiguration(.preferringMonochrome()) ?? artwork
         return NSImage(size: artwork.size, flipped: false) { rect in
-            artwork.draw(in: rect)
+            mask.draw(in: rect)
             tint.setFill()
             rect.fill(using: .sourceIn)
             return true
