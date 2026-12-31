@@ -3,6 +3,10 @@ import AppKit
 open class ScrollView: NSScrollView {
     public enum Axis { case horizontal, vertical, both }
 
+    public override init(frame: NSRect) {
+        super.init(frame: frame)
+    }
+
     public init(_ content: NSView, axis: Axis = .vertical) {
         super.init(frame: .zero)
         drawsBackground = false
@@ -12,8 +16,7 @@ open class ScrollView: NSScrollView {
         documentView = content
     }
 
-    @available(*, unavailable)
-    required public init?(coder: NSCoder) { nil }
+    required public init?(coder: NSCoder) { super.init(coder: coder) }
 }
 
 /// A fixed-height, single-selection table. Row identities must be unique.
@@ -49,6 +52,9 @@ public final class ListView<Model: Identifiable & Equatable, Cell: NSView>: Scro
         table.delegate = self
         table.dataSource = self
     }
+
+    @available(*, unavailable)
+    required public init?(coder: NSCoder) { nil }
 
     public func select(_ id: Model.ID?) {
         if let id, let index = models.firstIndex(where: { $0.id == id }) {

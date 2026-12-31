@@ -1,6 +1,6 @@
 import AppKit
 
-public final class TextView: NSTextView {
+open class TextView: NSTextView {
     public convenience init(_ text: NSAttributedString, editable: Bool = false) {
         self.init(frame: .zero)
         drawsBackground = false

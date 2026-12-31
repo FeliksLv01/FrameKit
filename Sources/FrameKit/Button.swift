@@ -1,7 +1,7 @@
 import AppKit
 
 /// A borderless native button. AppKit owns tracking, key equivalents and target/action.
-open class Button: NSButton {
+open class Button: ActionButton {
     public struct Style {
         public var fill: NSColor
         public var tint: NSColor

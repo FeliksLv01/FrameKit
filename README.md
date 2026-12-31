@@ -99,6 +99,10 @@ adding or replacing a child.
 | Selection | `CheckBox`, `RadioButton`, `ToggleButton`, `Switch`, `SegmentedControl`, `PopUpButton`, `Slider`, `DatePicker`, `ColorWell` |
 | Containers and utilities | `ScrollView`, `ListView`, `SplitView`, `Separator`, `Spinner`, `Popover`, `Menu` |
 
+Subclass `Surface` for a container that manages its own layers, or `Canvas` for custom
+drawing. `Control` and `ActionButton` leave pointer tracking to the caller. Choose
+`StackView` for Auto Layout and `ProgressBar` when the duration of a task can be unknown.
+
 Each input and selection control exposes its native AppKit API directly.
 
 ```swift

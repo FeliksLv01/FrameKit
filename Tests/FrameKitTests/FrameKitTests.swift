@@ -194,4 +194,26 @@ struct FrameKitTests {
         group.performActionForItem(at: group.index(of: apply))
         #expect(receiver.count == 1)
     }
+
+    @Test func customControlsKeepNativeBehavior() {
+        let receiver = Receiver()
+        let button = ActionButton(title: "Save", target: receiver, action: #selector(Receiver.activate(_:)))
+        button.performClick(nil)
+        #expect(receiver.count == 1)
+        let bar = ProgressBar()
+        bar.update(fraction: nil)
+        #expect(bar.isIndeterminate)
+        bar.update(fraction: 0.6)
+        #expect(!bar.isIndeterminate)
+        #expect(bar.doubleValue == 0.6)
+        let drawing = Canvas(frame: .zero)
+        #expect(!drawing.wantsUpdateLayer)
+        let surface = Surface(frame: .zero)
+        #expect(surface.wantsUpdateLayer)
+        let stack = StackView([button, bar], axis: .vertical, spacing: 6)
+        #expect(stack.arrangedSubviews.count == 2)
+        let scroll = ScrollView(frame: .zero)
+        scroll.documentView = stack
+        #expect(scroll.documentView === stack)
+    }
 }

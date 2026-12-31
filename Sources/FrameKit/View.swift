@@ -13,7 +13,7 @@ public enum Corners: Equatable {
 }
 
 /// A layer-backed surface. Subclasses can override layout and updateLayer, calling super first.
-open class View: NSView {
+open class View: Surface {
     public var fill: NSColor? { didSet { needsDisplay = true } }
     public var borderColor: NSColor? { didSet { needsDisplay = true } }
     public var borderWidth: CGFloat = 1 { didSet { needsDisplay = true } }
@@ -22,8 +22,6 @@ open class View: NSView {
 
     public override init(frame: NSRect) {
         super.init(frame: frame)
-        wantsLayer = true
-        layerContentsRedrawPolicy = .onSetNeedsDisplay
     }
 
     public convenience init(fill: NSColor, corners: Corners = .rounded(0)) {
@@ -35,15 +33,8 @@ open class View: NSView {
     @available(*, unavailable)
     required public init?(coder: NSCoder) { nil }
 
-    open override var wantsUpdateLayer: Bool { true }
-
     open override func hitTest(_ point: NSPoint) -> NSView? {
         passesThroughHits ? nil : super.hitTest(point)
-    }
-
-    open override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        needsDisplay = true
     }
 
     open override func layout() {
