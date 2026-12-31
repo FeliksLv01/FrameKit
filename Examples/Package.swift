@@ -1,0 +1,12 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "Examples",
+    platforms: [.macOS(.v13)],
+    dependencies: [.package(name: "FrameKit", path: "..")],
+    targets: [
+        .executableTarget(name: "Gallery", dependencies: ["FrameKit"], path: "Gallery"),
+        .executableTarget(name: "ScrollBench", dependencies: ["FrameKit"], path: "ScrollBench")
+    ]
+)

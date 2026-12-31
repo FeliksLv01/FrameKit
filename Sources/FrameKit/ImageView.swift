@@ -1,0 +1,73 @@
+import AppKit
+
+/// Displays static artwork and SF Symbols. Loading and animation belong to the caller.
+public final class ImageView: View {
+    public var image: NSImage? { didSet { if image !== oldValue { prepareImage() } } }
+    public var symbolConfiguration: NSImage.SymbolConfiguration? {
+        didSet { if symbolConfiguration != oldValue { prepareImage() } }
+    }
+    public var contentTintColor: NSColor? { didSet { if contentTintColor != oldValue { needsDisplay = true } } }
+    public var imageScaling: NSImageScaling = .scaleProportionallyDown { didSet { needsLayout = true } }
+    private var artwork: NSImage?
+
+    public init(image: NSImage? = nil) {
+        self.image = image
+        super.init(frame: .zero)
+        passesThroughHits = true
+        setAccessibilityElement(false)
+        layer?.masksToBounds = true
+        prepareImage()
+    }
+
+    public convenience init(symbol: String, tint: NSColor? = nil) {
+        self.init(image: NSImage(systemSymbolName: symbol, accessibilityDescription: nil))
+        contentTintColor = tint
+    }
+
+    private func prepareImage() {
+        artwork = symbolConfiguration.flatMap { image?.withSymbolConfiguration($0) } ?? image
+        invalidateIntrinsicContentSize()
+        needsLayout = true
+        needsDisplay = true
+    }
+
+    public override var intrinsicContentSize: NSSize { artwork?.size ?? .zero }
+
+    public override func layout() {
+        super.layout()
+        let size = intrinsicContentSize
+        let fits = size.width <= bounds.width && size.height <= bounds.height
+        layer?.contentsGravity = switch imageScaling {
+        case .scaleAxesIndependently: .resize
+        case .scaleNone: .center
+        case .scaleProportionallyDown where fits: .center
+        default: .resizeAspect
+        }
+    }
+
+    public override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        needsDisplay = true
+    }
+
+    public override func updateLayer() {
+        super.updateLayer()
+        guard let layer else { return }
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer.contents = displayImage()?.layerContents(forContentsScale: layer.contentsScale)
+        }
+    }
+
+    private func displayImage() -> NSImage? {
+        guard let artwork, artwork.isTemplate else { return artwork }
+        let color = contentTintColor ?? .labelColor
+        let tint = color.usingColorSpace(.sRGB) ?? color
+        if let symbol = artwork.withSymbolConfiguration(.init(paletteColors: [tint])) { return symbol }
+        return NSImage(size: artwork.size, flipped: false) { rect in
+            artwork.draw(in: rect)
+            tint.setFill()
+            rect.fill(using: .sourceIn)
+            return true
+        }
+    }
+}
